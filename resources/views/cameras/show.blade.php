@@ -25,7 +25,7 @@
                 {{ ($recognitionStatus['running'] ?? false) ? 'Stop Recognition' : 'Start Recognition' }}
             </button>
         </form>
-        @if($camera->hasIpAddress())
+        @if($camera->hasStream())
         <a href="{{ route('cameras.live', $camera) }}" class="btn btn-success">
             <i class="fa-solid fa-play"></i> Live View
         </a>
@@ -61,7 +61,7 @@
         </div>
 
         {{-- IP Camera Configuration --}}
-        @if($camera->hasIpAddress())
+        @if($camera->hasStream())
         <div class="card">
             <div class="card-header">
                 <h2 class="text-sm font-semibold text-gray-900">IP Camera Configuration</h2>
@@ -71,8 +71,8 @@
             </div>
             <div class="card-body">
                 <div class="detail-grid">
-                    <div class="detail-item"><span class="detail-label">IP Address</span><span class="detail-value font-mono">{{ $camera->ip_address }}</span></div>
-                    <div class="detail-item"><span class="detail-label">Port</span><span class="detail-value">{{ $camera->port }}</span></div>
+                    <div class="detail-item"><span class="detail-label">IP Address</span><span class="detail-value font-mono">{{ $camera->ip_address ?? '—' }}</span></div>
+                    <div class="detail-item"><span class="detail-label">Port</span><span class="detail-value">{{ $camera->port ?? '—' }}</span></div>
                     <div class="detail-item"><span class="detail-label">Stream Type</span><span class="detail-value">
                         <span class="badge badge-blue">{{ strtoupper($camera->stream_type) }}</span>
                     </span></div>

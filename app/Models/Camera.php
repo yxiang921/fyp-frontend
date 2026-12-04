@@ -78,6 +78,13 @@ class Camera extends Model
     }
 
     // IP Camera helpers
+    /** Whether a viewable source is configured: an IP, a webcam, or a full stream URL. */
+    public function hasStream(): bool
+    {
+        return $this->hasIpAddress()
+            || preg_match('#^(https?|rtsps?)://#i', (string) $this->stream_url) === 1;
+    }
+
     public function hasIpAddress(): bool
     {
         return !empty($this->ip_address) || $this->stream_type === 'webcam';
@@ -104,7 +111,7 @@ class Camera extends Model
             return $this->stream_url;
         }
 
-        if (!$this->hasIpAddress()) {
+        if (!$this->hasStream()) {
             return null;
         }
 

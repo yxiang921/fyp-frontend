@@ -50,8 +50,8 @@
 
         <p class="text-xs text-gray-500 mb-2"><i class="fa-solid fa-location-dot mr-1"></i>{{ $camera->location }}</p>
 
-        @if($camera->hasIpAddress())
-        <p class="text-xs text-gray-500 mb-3"><i class="fa-solid fa-network-wired mr-1"></i><code class="font-mono">{{ $camera->ip_address }}:{{ $camera->port }}</code> &middot; {{ strtoupper($camera->stream_type) }}</p>
+        @if($camera->hasStream())
+        <p class="text-xs text-gray-500 mb-3"><i class="fa-solid fa-network-wired mr-1"></i><code class="font-mono break-all">{{ $camera->ip_address ? $camera->ip_address.':'.$camera->port : $camera->getStreamUrl() }}</code> &middot; {{ strtoupper($camera->stream_type) }}</p>
         @endif
 
         <div class="flex items-center justify-between text-xs mb-3">
@@ -62,7 +62,7 @@
         <div class="flex items-center gap-2">
             <span class="badge {{ $camera->status->badge() }} text-xs">{{ $camera->status->label() }}</span>
             <a href="{{ route('cameras.show', $camera) }}" class="text-xs text-navy hover:underline ml-auto">Details</a>
-            @if($camera->hasIpAddress())
+            @if($camera->hasStream())
             <a href="{{ route('cameras.live', $camera) }}" class="text-xs text-green-600 hover:underline" title="Live View">
                 <i class="fa-solid fa-play"></i> Live
             </a>

@@ -59,6 +59,7 @@
                 <div class="form-group">
                     <label for="ip_address" class="form-label">IP Address</label>
                     <input type="text" id="ip_address" name="ip_address" class="form-input @error('ip_address') border-red-500 @enderror" value="{{ old('ip_address') }}" placeholder="e.g. 192.168.1.100">
+                    <p class="text-xs text-gray-400 mt-1">You can paste a full link here (e.g. ngrok). Include the stream path, such as /video; it is saved as a Custom URL.</p>
                     @error('ip_address')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
                 <div class="form-group">

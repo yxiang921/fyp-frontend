@@ -46,6 +46,8 @@ class CameraController extends Controller
 
     public function store(Request $request)
     {
+        $this->normalizeStreamInput($request);
+
         $validated = $request->validate([
             'camera_id' => ['required', 'string', 'max:50', 'unique:cameras,camera_id'],
             'name' => ['required', 'string', 'max:255'],
@@ -91,6 +93,8 @@ class CameraController extends Controller
 
     public function update(Request $request, Camera $camera)
     {
+        $this->normalizeStreamInput($request);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'location' => ['required', 'string', 'max:255'],
@@ -112,6 +116,54 @@ class CameraController extends Controller
         return redirect()
             ->route('cameras.show', $camera)
             ->with('success', 'Camera ' . $camera->camera_id . ' updated successfully.');
+    }
+
+    /**
+     * Accept a full stream address pasted into the IP field (e.g. an ngrok link)
+     * by storing it as a custom stream URL, which is what the Python service reads.
+     */
+    private function normalizeStreamInput(Request $request): void
+    {
+        // Leave non-string input for the validator to reject.
+        foreach (['ip_address', 'stream_url', 'stream_type'] as $key) {
+            if (! is_string($request->input($key) ?? '')) {
+                return;
+            }
+        }
+
+        // Some keyboards type a full-width colon, which breaks URLs.
+        $clean = fn (string $key) => trim(str_replace('：', ':', (string) $request->input($key)));
+        $address = $clean('ip_address');
+        $streamUrl = $clean('stream_url');
+        $isUrl = fn (string $value) => preg_match('#^(https?|rtsps?)://#i', $value) === 1;
+
+        // "host:port" and "host/path" also count as an address; a bare IP does not.
+        $isAddress = $isUrl($address) || preg_match('#^[a-z0-9.-]+(:\d+(/.*)?|/.*)$#i', $address) === 1
+            || preg_match('#^(?=.{46,})[a-z0-9-]+(\.[a-z0-9-]+)+$#i', $address) === 1;
+
+        if ($isAddress) {
+            if (! $isUrl($address)) {
+                // A port or a numeric IP means a local HTTP device; otherwise a public HTTPS link.
+                $isLocal = preg_match('#^([^/]+:\d+|\d+(\.\d+){3})(/|$)#', $address) === 1;
+                $address = ($isLocal ? 'http://' : 'https://').$address;
+            }
+
+            if (! $isUrl($streamUrl)) {
+                $hasPath = trim((string) parse_url($address, PHP_URL_PATH), '/') !== '';
+                $streamUrl = str_starts_with($streamUrl, '/') && ! $hasPath
+                    ? rtrim($address, '/').$streamUrl
+                    : $address;
+            }
+
+            $request->merge(['ip_address' => null, 'port' => null, 'stream_type' => 'custom']);
+        }
+
+        if ($isUrl($streamUrl)) {
+            $request->merge(['stream_url' => $streamUrl]);
+            if (in_array($request->input('stream_type'), [null, '', 'webcam'], true)) {
+                $request->merge(['stream_type' => 'custom']);
+            }
+        }
     }
 
     public function destroy(Camera $camera)
