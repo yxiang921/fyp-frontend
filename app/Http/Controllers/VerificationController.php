@@ -34,7 +34,7 @@ class VerificationController extends Controller
 
     public function show(VerificationRequest $verification)
     {
-        $verification->load(['detection.camera', 'alert', 'requester', 'reviewer', 'documents']);
+        $verification->load(['detection.camera', 'alert', 'requester', 'reviewer']);
 
         return view('verifications.show', compact('verification'));
     }
